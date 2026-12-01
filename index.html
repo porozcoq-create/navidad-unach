@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>Prueba WebAR - UNACH</title>
+
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+  <style>
+    body { margin: 0; font-family: Arial; }
+    #panel {
+      position: fixed;
+      top: 15px;
+      left: 5%;
+      width: 90%;
+      z-index: 9999;
+      background: #123c75;
+      color: white;
+      border-radius: 12px;
+      padding: 12px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #d4af37;
+      color: #222;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="panel">
+  <h3>Navidad UNACH - Prueba AR</h3>
+  <p id="estado">Presiona Iniciar</p>
+  <button id="iniciar">Iniciar experiencia</button>
+  <button id="sonido" hidden>Activar sonido</button>
+</div>
+
+<a-scene
+  mindar-image="
+    imageTargetSrc: https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.2.5/examples/image-tracking/assets/card-example/card.mind;
+    autoStart: false;"
+  color-space="sRGB"
+  vr-mode-ui="enabled: false"
+  device-orientation-permission-ui="enabled: false">
+
+  <a-assets timeout="10000">
+    <video id="videoPrueba"
+      src="./prueba.mp4"
+      playsinline
+      webkit-playsinline
+      muted
+      loop
+      preload="auto">
+    </video>
+  </a-assets>
+
+  <a-camera
+    position="0 0 0"
+    look-controls="enabled: false">
+  </a-camera>
+
+  <a-entity id="marcador"
+    mindar-image-target="targetIndex: 0">
+
+    <a-video
+      src="#videoPrueba"
+      width="1.6"
+      height="0.9"
+      position="0 0 0.05">
+    </a-video>
+
+  </a-entity>
+</a-scene>
+
+<script>
+  const escena = document.querySelector("a-scene");
+  const video = document.querySelector("#videoPrueba");
+  const marcador = document.querySelector("#marcador");
+  const estado = document.querySelector("#estado");
+  const iniciar = document.querySelector("#iniciar");
+  const sonido = document.querySelector("#sonido");
+
+  iniciar.addEventListener("click", async () => {
+    iniciar.disabled = true;
+
+    try {
+      video.muted = true;
+      await video.play();
+      video.pause();
+      video.currentTime = 0;
+
+      await escena.systems["mindar-image-system"].start();
+
+      iniciar.hidden = true;
+      sonido.hidden = false;
+      estado.textContent = "Apunta hacia la imagen";
+
+    } catch (error) {
+      estado.textContent = "Error: " + error.message;
+      iniciar.disabled = false;
+    }
+  });
+
+  marcador.addEventListener("targetFound", () => {
+    estado.textContent = "Imagen reconocida";
+    video.play().catch(() => {
+      estado.textContent = "Pulsa Activar sonido para reproducir";
+    });
+  });
+
+  marcador.addEventListener("targetLost", () => {
+    video.pause();
+    estado.textContent = "Busca nuevamente la imagen";
+  });
+
+  sonido.addEventListener("click", () => {
+    video.muted = false;
+    if (marcador.object3D.visible) {
+      video.play().catch(console.error);
+    }
+    sonido.hidden = true;
+  });
+</script>
+
+</body>
+</html>
