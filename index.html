@@ -6,26 +6,37 @@
   <meta name="viewport"
         content="width=device-width, initial-scale=1">
 
-  <title>Prueba WebAR - UNACH</title>
+  <title>Navidad UNACH - Realidad Aumentada</title>
 
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
   <style>
-    body { margin: 0; font-family: Arial; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
     #panel {
       position: fixed;
       top: 15px;
       left: 5%;
       width: 90%;
       z-index: 9999;
-      background: #123c75;
+      background: rgba(10, 55, 36, 0.92);
       color: white;
+      border: 1px solid #d4af37;
       border-radius: 12px;
       padding: 12px;
       box-sizing: border-box;
       text-align: center;
     }
+
+    h3 {
+      margin: 5px;
+      color: #ffdb80;
+    }
+
     button {
       padding: 12px 20px;
       border: none;
@@ -35,13 +46,64 @@
       font-weight: bold;
     }
   </style>
+
+  <script>
+    // COMPONENTE DE NIEVE ANIMADA
+    AFRAME.registerComponent("nieve", {
+      init: function () {
+        this.copos = [];
+
+        for (let i = 0; i < 65; i++) {
+          const copo = document.createElement("a-sphere");
+
+          copo.setAttribute("radius",
+            0.008 + Math.random() * 0.009);
+
+          copo.setAttribute("material",
+            "color: #ffffff; shader: flat; opacity: 0.9");
+
+          copo.setAttribute("position", {
+            x: (Math.random() - 0.5) * 3.8,
+            y: Math.random() * 2.5 - 0.8,
+            z: 0.2 + Math.random() * 0.8
+          });
+
+          this.el.appendChild(copo);
+
+          this.copos.push({
+            objeto: copo,
+            velocidad: 0.15 + Math.random() * 0.3
+          });
+        }
+      },
+
+      tick: function (time, delta) {
+        if (!this.el.object3D.visible) return;
+
+        const dt = Math.min(delta / 1000, 0.1);
+
+        this.copos.forEach((copo, i) => {
+          const p = copo.objeto.object3D.position;
+
+          p.y -= copo.velocidad * dt;
+          p.x += Math.sin(time / 700 + i) * dt * 0.05;
+
+          if (p.y < -0.9) {
+            p.y = 1.6;
+            p.x = (Math.random() - 0.5) * 3.8;
+          }
+        });
+      }
+    });
+  </script>
 </head>
 
 <body>
 
 <div id="panel">
-  <h3>Navidad UNACH - Prueba AR</h3>
-  <p id="estado">Presiona Iniciar</p>
+  <h3>Navidad UNACH</h3>
+  <p id="estado">Descubre la magia de la Navidad</p>
+
   <button id="iniciar">Iniciar experiencia</button>
   <button id="sonido" hidden>Activar sonido</button>
 </div>
@@ -54,7 +116,8 @@
   vr-mode-ui="enabled: false"
   device-orientation-permission-ui="enabled: false">
 
-  <a-assets timeout="10000">
+  <a-assets timeout="15000">
+
     <video id="videoPrueba"
       src="./prueba.mp4"
       playsinline
@@ -63,15 +126,33 @@
       loop
       preload="auto">
     </video>
+
   </a-assets>
+
+  <!-- ILUMINACIÓN -->
+
+  <a-light type="ambient"
+    color="#ffffff"
+    intensity="0.9">
+  </a-light>
+
+  <a-light type="directional"
+    color="#fff0cf"
+    intensity="1.2"
+    position="1 3 4">
+  </a-light>
 
   <a-camera
     position="0 0 0"
     look-controls="enabled: false">
   </a-camera>
 
+  <!-- MARCADOR NAVIDEÑO -->
+
   <a-entity id="marcador"
     mindar-image-target="targetIndex: 0">
+
+    <!-- VIDEO -->
 
     <a-video
       src="#videoPrueba"
@@ -80,7 +161,243 @@
       position="0 0 0.05">
     </a-video>
 
+    <!-- ÁRBOL NAVIDEÑO -->
+
+    <a-entity id="arbol"
+      position="-1.3 -0.65 0.2">
+
+      <!-- Tronco -->
+
+      <a-cylinder
+        color="#795039"
+        radius="0.09"
+        height="0.25"
+        position="0 0.12 0">
+      </a-cylinder>
+
+      <!-- Ramas -->
+
+      <a-cone
+        color="#176b35"
+        radius-bottom="0.48"
+        radius-top="0"
+        height="0.65"
+        position="0 0.5 0">
+      </a-cone>
+
+      <a-cone
+        color="#218747"
+        radius-bottom="0.37"
+        radius-top="0"
+        height="0.60"
+        position="0 0.85 0">
+      </a-cone>
+
+      <a-cone
+        color="#299653"
+        radius-bottom="0.25"
+        radius-top="0"
+        height="0.50"
+        position="0 1.15 0">
+      </a-cone>
+
+      <!-- Esferas decorativas -->
+
+      <a-sphere color="#d91e32"
+        radius="0.06"
+        position="-0.25 0.45 0.30">
+      </a-sphere>
+
+      <a-sphere color="#ffd700"
+        radius="0.06"
+        position="0.25 0.45 0.30">
+      </a-sphere>
+
+      <a-sphere color="#d91e32"
+        radius="0.05"
+        position="0.12 0.85 0.24">
+      </a-sphere>
+
+      <a-sphere color="#ffd700"
+        radius="0.05"
+        position="-0.15 0.9 0.18">
+      </a-sphere>
+
+      <a-sphere color="#d91e32"
+        radius="0.04"
+        position="0 1.18 0.13">
+      </a-sphere>
+
+      <!-- Adorno luminoso superior -->
+
+      <a-octahedron
+        radius="0.13"
+        position="0 1.45 0"
+        material="
+          color: #ffd700;
+          emissive: #ffbb00;
+          emissiveIntensity: 0.8"
+        animation="
+          property: rotation;
+          to: 0 360 0;
+          loop: true;
+          dur: 4000;
+          easing: linear">
+      </a-octahedron>
+
+    </a-entity>
+
+    <!-- MUÑECO DE NIEVE -->
+
+    <a-entity id="muneco"
+      position="1.3 -0.65 0.2"
+      animation="
+        property: rotation;
+        from: 0 -12 0;
+        to: 0 12 0;
+        dir: alternate;
+        loop: true;
+        dur: 1800">
+
+      <!-- Cuerpo -->
+
+      <a-sphere color="#ffffff"
+        radius="0.30"
+        position="0 0.30 0">
+      </a-sphere>
+
+      <a-sphere color="#ffffff"
+        radius="0.23"
+        position="0 0.70 0">
+      </a-sphere>
+
+      <a-sphere color="#ffffff"
+        radius="0.18"
+        position="0 1.02 0">
+      </a-sphere>
+
+      <!-- Ojos -->
+
+      <a-sphere color="#111111"
+        radius="0.025"
+        position="-0.065 1.06 0.16">
+      </a-sphere>
+
+      <a-sphere color="#111111"
+        radius="0.025"
+        position="0.065 1.06 0.16">
+      </a-sphere>
+
+      <!-- Nariz -->
+
+      <a-cone color="#ff8800"
+        radius-bottom="0.035"
+        height="0.14"
+        rotation="90 0 0"
+        position="0 1.01 0.22">
+      </a-cone>
+
+      <!-- Sombrero -->
+
+      <a-cylinder color="#151515"
+        radius="0.22"
+        height="0.035"
+        position="0 1.17 0">
+      </a-cylinder>
+
+      <a-cylinder color="#151515"
+        radius="0.13"
+        height="0.20"
+        position="0 1.28 0">
+      </a-cylinder>
+
+      <!-- Bufanda -->
+
+      <a-cylinder color="#c51d32"
+        radius="0.17"
+        height="0.075"
+        position="0 0.86 0">
+      </a-cylinder>
+
+      <a-box color="#c51d32"
+        width="0.09"
+        height="0.25"
+        depth="0.035"
+        position="0.08 0.75 0.20">
+      </a-box>
+
+      <!-- Botones -->
+
+      <a-sphere color="#222222"
+        radius="0.025"
+        position="0 0.70 0.23">
+      </a-sphere>
+
+      <a-sphere color="#222222"
+        radius="0.025"
+        position="0 0.48 0.25">
+      </a-sphere>
+
+    </a-entity>
+
+    <!-- REGALOS -->
+
+    <a-entity position="-1.1 -0.65 0.55">
+
+      <a-box color="#c92336"
+        width="0.27"
+        height="0.27"
+        depth="0.27"
+        position="0 0.135 0">
+      </a-box>
+
+      <a-box color="#ffd700"
+        width="0.045"
+        height="0.275"
+        depth="0.275"
+        position="0 0.135 0">
+      </a-box>
+
+      <a-box color="#ffd700"
+        width="0.275"
+        height="0.275"
+        depth="0.045"
+        position="0 0.135 0">
+      </a-box>
+
+    </a-entity>
+
+    <a-entity position="1.0 -0.65 0.55">
+
+      <a-box color="#d4a72c"
+        width="0.22"
+        height="0.22"
+        depth="0.22"
+        position="0 0.11 0">
+      </a-box>
+
+      <a-box color="#b51d32"
+        width="0.035"
+        height="0.225"
+        depth="0.225"
+        position="0 0.11 0">
+      </a-box>
+
+      <a-box color="#b51d32"
+        width="0.225"
+        height="0.225"
+        depth="0.035"
+        position="0 0.11 0">
+      </a-box>
+
+    </a-entity>
+
+    <!-- NIEVE ANIMADA -->
+
+    <a-entity nieve></a-entity>
+
   </a-entity>
+
 </a-scene>
 
 <script>
@@ -91,44 +408,63 @@
   const iniciar = document.querySelector("#iniciar");
   const sonido = document.querySelector("#sonido");
 
+  let detectado = false;
+
   iniciar.addEventListener("click", async () => {
+
     iniciar.disabled = true;
 
     try {
       video.muted = true;
+
       await video.play();
       video.pause();
       video.currentTime = 0;
 
-      await escena.systems["mindar-image-system"].start();
+      await escena.systems[
+        "mindar-image-system"
+      ].start();
 
       iniciar.hidden = true;
       sonido.hidden = false;
-      estado.textContent = "Apunta hacia la imagen";
+
+      estado.textContent =
+        "Apunta hacia el cartel navideño";
 
     } catch (error) {
+
       estado.textContent = "Error: " + error.message;
       iniciar.disabled = false;
     }
   });
 
   marcador.addEventListener("targetFound", () => {
-    estado.textContent = "Imagen reconocida";
-    video.play().catch(() => {
-      estado.textContent = "Pulsa Activar sonido para reproducir";
-    });
+
+    detectado = true;
+
+    estado.textContent =
+      "¡Bienvenidos a la Navidad UNACH!";
+
+    video.play().catch(console.error);
   });
 
   marcador.addEventListener("targetLost", () => {
+
+    detectado = false;
     video.pause();
-    estado.textContent = "Busca nuevamente la imagen";
+
+    estado.textContent =
+      "Apunta nuevamente hacia el cartel";
   });
 
   sonido.addEventListener("click", () => {
+
     video.muted = false;
-    if (marcador.object3D.visible) {
+
+    if (detectado) {
       video.play().catch(console.error);
     }
+
     sonido.hidden = true;
   });
 </script>
