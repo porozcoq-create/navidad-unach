@@ -96,6 +96,77 @@
       }
     });
   </script>
+  
+<script>
+AFRAME.registerShader("chroma-key", {
+  schema: {
+    src: {
+      type: "map",
+      is: "uniform"
+    },
+    threshold: {
+      type: "number",
+      default: 0.12,
+      is: "uniform"
+    },
+    softness: {
+      type: "number",
+      default: 0.15,
+      is: "uniform"
+    }
+  },
+
+  vertexShader: `
+    varying vec2 vUV;
+
+    void main() {
+      vUV = uv;
+
+      gl_Position =
+        projectionMatrix *
+        modelViewMatrix *
+        vec4(position, 1.0);
+    }
+  `,
+
+  fragmentShader: `
+    uniform sampler2D src;
+    uniform float threshold;
+    uniform float softness;
+
+    varying vec2 vUV;
+
+    void main() {
+
+      vec4 color = texture2D(src, vUV);
+
+      float green = color.g -
+        max(color.r, color.b);
+
+      float alpha = 1.0 - smoothstep(
+        threshold,
+        threshold + softness,
+        green
+      );
+
+      if (alpha < 0.01) discard;
+
+      // Reducir reflejos verdes en los bordes
+      color.g = mix(
+        min(color.g, max(color.r, color.b)),
+        color.g,
+        alpha
+      );
+
+      gl_FragColor = vec4(
+        color.rgb,
+        color.a * alpha
+      );
+    }
+  `
+});
+</script>
+
 </head>
 
 <body>
@@ -119,7 +190,7 @@
   <a-assets timeout="15000">
 
     <video id="videoPrueba"
-      src="./prueba.mp4"
+      src="./holograma.mp4"
       playsinline
       webkit-playsinline
       muted
@@ -154,12 +225,22 @@
 
     <!-- VIDEO -->
 
-    <a-video
-      src="#videoPrueba"
-      width="1.6"
-      height="0.9"
-      position="0 0 0.05">
-    </a-video>
+   
+<a-plane
+  id="holograma"
+  width="1.6"
+  height="0.9"
+  position="0 0 0.15"
+  material="
+    shader: chroma-key;
+    src: #videoPrueba;
+    threshold: 0.12;
+    softness: 0.15;
+    transparent: true;
+    depthWrite: false;
+    side: double;">
+</a-plane>
+
 
     <!-- ÁRBOL NAVIDEÑO -->
 
